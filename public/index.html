@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ZKTeco Device Manager — Manage attendance devices, users, and logs">
+  <title>ZKTeco Device Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ════════════════ Sidebar ════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">⏱</div>
+        <div class="sidebar-logo-text">
+          <h1>Device Manager</h1>
+          <p>ZKTeco ADMS Server</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Management</div>
+        <div class="nav-item" data-page="users">
+          <span class="nav-icon">👤</span>
+          <span>Users</span>
+        </div>
+        <div class="nav-item" data-page="attendance">
+          <span class="nav-icon">📋</span>
+          <span>Attendance</span>
+        </div>
+        <div class="nav-item" data-page="devices">
+          <span class="nav-icon">📡</span>
+          <span>Devices</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Debug</div>
+        <div class="nav-item" data-page="live-feed">
+          <span class="nav-icon">🔌</span>
+          <span>Live Feed</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>ADMS Server v1.0.0</p>
+      <p>Port: 8020</p>
+    </div>
+  </aside>
+
+  <!-- ════════════════ Main Content ════════════════ -->
+  <main class="main-content">
+
+    <!-- ──────────── Dashboard Page ──────────── -->
+    <div class="page-section active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Dashboard</h2>
+          <p class="page-subtitle">Real-time overview of your attendance system</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon accent">📋</div>
+            <span class="stat-card-label">Total Records</span>
+          </div>
+          <div class="stat-card-value" id="stat-total-records">—</div>
+          <div class="stat-card-sub">All-time attendance logs</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon success">✓</div>
+            <span class="stat-card-label">Today</span>
+          </div>
+          <div class="stat-card-value" id="stat-today-records">—</div>
+          <div class="stat-card-sub">Punches today</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon warning">👤</div>
+            <span class="stat-card-label">Today Users</span>
+          </div>
+          <div class="stat-card-value" id="stat-today-users">—</div>
+          <div class="stat-card-sub">Unique users today</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon info">📡</div>
+            <span class="stat-card-label">Devices</span>
+          </div>
+          <div class="stat-card-value" id="stat-devices">—</div>
+          <div class="stat-card-sub" id="stat-devices-online">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recent Attendance</h3>
+          <button class="btn btn-sm btn-secondary" onclick="loadDashboard()">↻ Refresh</button>
+        </div>
+        <div class="card-body no-padding">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>PIN</th>
+                  <th>Date & Time</th>
+                  <th>Status</th>
+                  <th>Verify</th>
+                  <th>Device</th>
+                </tr>
+              </thead>
+              <tbody id="recent-attendance-body">
+                <tr><td colspan="5" class="text-center text-muted" style="padding:32px;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── Users Page ──────────── -->
+    <div class="page-section" id="page-users">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Users</h2>
+          <p class="page-subtitle">Manage enrolled users on your devices — <span id="users-count">0</span> users</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddUserModal()">+ Add User</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="user-search" placeholder="Search by name, PIN, or card number...">
+        <button class="btn btn-secondary" onclick="loadUsers()">↻ Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body no-padding">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>PIN</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Card #</th>
+                  <th>Group</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <tr><td colspan="7" class="text-center text-muted" style="padding:32px;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── Attendance Page ──────────── -->
+    <div class="page-section" id="page-attendance">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Attendance Log</h2>
+          <p class="page-subtitle">Showing <span id="attendance-count">0</span> records</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="date" class="form-input" id="att-from" style="max-width:180px;">
+        <input type="date" class="form-input" id="att-to" style="max-width:180px;">
+        <input type="text" class="form-input" id="att-pin" placeholder="Filter by PIN..." style="max-width:160px;">
+        <button class="btn btn-primary" id="att-filter-btn">🔍 Filter</button>
+        <button class="btn btn-secondary" id="att-export-btn">📥 Export CSV</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body no-padding">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>PIN</th>
+                  <th>Date & Time</th>
+                  <th>Status</th>
+                  <th>Verify</th>
+                  <th>Device</th>
+                  <th>Received</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body">
+                <tr><td colspan="6" class="text-center text-muted" style="padding:32px;">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── Devices Page ──────────── -->
+    <div class="page-section" id="page-devices">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Devices</h2>
+          <p class="page-subtitle">Connected ZKTeco terminals and command queue</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadDevices()">↻ Refresh</button>
+      </div>
+
+      <div class="device-grid" id="device-grid">
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="empty-state-icon">📡</div>
+          <div class="empty-state-text">Loading devices...</div>
+        </div>
+      </div>
+
+      <div class="card mt-4">
+        <div class="card-header">
+          <h3 class="card-title">Command Queue</h3>
+        </div>
+        <div class="card-body no-padding">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Device</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="commands-table-body">
+                <tr><td colspan="6" class="text-center text-muted" style="padding:24px;">No commands</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── Live Feed Page ──────────── -->
+    <div class="page-section" id="page-live-feed">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Live Feed</h2>
+          <p class="page-subtitle">Raw ADMS protocol data — incoming and outgoing device communication</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadRawLog()">↻ Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">ADMS Data Stream</h3>
+          <div class="flex gap-2 items-center">
+            <span class="badge badge-success">→ Incoming</span>
+            <span class="badge badge-info">← Outgoing</span>
+          </div>
+        </div>
+        <div class="card-body no-padding">
+          <div class="live-feed" id="live-feed-content">
+            <div class="empty-state">
+              <div class="empty-state-icon">📡</div>
+              <div class="empty-state-text">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ════════════════ User Modal ════════════════ -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="user-modal-title">Add New User</h3>
+      <button class="modal-close" onclick="closeModal('user-modal')">✕</button>
+    </div>
+    <form id="user-form">
+      <div class="modal-body">
+        <input type="hidden" id="user-form-id">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="user-pin">PIN (ID Number) *</label>
+            <input type="text" class="form-input" id="user-pin" placeholder="e.g. 1001" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="user-name">Full Name *</label>
+            <input type="text" class="form-input" id="user-name" placeholder="e.g. John Doe" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="user-privilege">Role</label>
+            <select class="form-select" id="user-privilege">
+              <option value="0">User</option>
+              <option value="14">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="user-group">Group</label>
+            <input type="text" class="form-input" id="user-group" placeholder="1" value="1">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="user-card">Card Number</label>
+            <input type="text" class="form-input" id="user-card" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="user-password">Device Password</label>
+            <input type="text" class="form-input" id="user-password" placeholder="Optional">
+          </div>
+        </div>
+
+        <p class="text-muted mt-2" style="font-size:12px;">
+          ℹ Creating or updating a user will queue a command to sync the data to the device.
+          Fingerprint enrollment must be done directly on the device.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('user-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ════════════════ Toast Container ════════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "bio-device-manage",
+  "version": "1.0.0",
+  "description": "ZKTeco Attendance Device Manager — ADMS Protocol Server with Web Dashboard",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "morgan": "^1.10.1",
+    "uuid": "^14.0.0"
+  }
+}
